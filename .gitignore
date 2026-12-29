@@ -1,0 +1,6 @@
+/target/
+/dist/
+*.rqa
+!/demo/*.rqa
+!/tests/fixtures/*.rqa
+/SHA256SUMS

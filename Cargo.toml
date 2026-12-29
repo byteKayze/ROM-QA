@@ -1,0 +1,12 @@
+[package]
+name = "romqa"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Read-only before/after Android ROM evidence and manual compatibility matrix"
+license = "MIT"
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

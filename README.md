@@ -4,6 +4,8 @@
 
 # ROM QA
 
+[Русская документация](README.ru.md) · [Download Windows x64 EXE](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/romqa-windows-x64.exe) · [Linux x64](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/romqa-linux-x64) · [Releases & SHA-256](https://github.com/byteKayze/ROM-QA/releases/tag/v0.1.0)
+
 A small, native Rust command-line tool for **before/after Android firmware QA**. Capture advertised platform evidence, compare stock and GSI/custom ROM snapshots, then annotate real manual hardware tests. Export a dependency-free Markdown matrix for issue reports and CI review.
 
 It does not flash, root, reboot, install packages, change settings, request permissions, or infer working hardware from feature flags.

@@ -8,14 +8,14 @@
 
 ROM QA работает с устройством только на чтение. Утилита не прошивает телефон, не получает root, не перезагружает его, не устанавливает пакеты, не меняет настройки и не выдаёт разрешения. Заявленная Android поддержка функции сама по себе не доказывает её исправность.
 
-## Скачать v0.1.0
+## Скачать v0.2.0
 
-| Платформа | Исполняемый файл | Архив с README и лицензиями |
+| Платформа | Исполняемый файл | Архив с лицензиями |
 |---|---|---|
-| Windows x64 | [Скачать EXE](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/romqa-windows-x64.exe) | [ZIP для Windows](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/ROM-QA-0.1.0-Windows-x64.zip) |
-| Linux x64 (glibc 2.39+) | [Скачать бинарник](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/romqa-linux-x64) | [ZIP для Linux](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/ROM-QA-0.1.0-Linux-x64.zip) |
+| Windows x64 | [Скачать EXE](https://github.com/byteKayze/ROM-QA/releases/download/v0.2.0/romqa-windows-x64.exe) | [ZIP для Windows](https://github.com/byteKayze/ROM-QA/releases/download/v0.2.0/ROM-QA-0.2.0-Windows-x64.zip) |
+| Linux x64 (glibc 2.39+) | [Скачать бинарник](https://github.com/byteKayze/ROM-QA/releases/download/v0.2.0/romqa-linux-x64) | [ZIP для Linux](https://github.com/byteKayze/ROM-QA/releases/download/v0.2.0/ROM-QA-0.2.0-Linux-x64.zip) |
 
-[Страница релиза](https://github.com/byteKayze/ROM-QA/releases/tag/v0.1.0) · [SHA-256 всех четырёх файлов](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/SHA256SUMS) · [Исходный код](https://github.com/byteKayze/ROM-QA)
+[Страница релиза](https://github.com/byteKayze/ROM-QA/releases/tag/v0.2.0) · [SHA-256 всех четырёх файлов](https://github.com/byteKayze/ROM-QA/releases/download/v0.2.0/SHA256SUMS) · [Исходный код](https://github.com/byteKayze/ROM-QA)
 
 Для Windows отдельный установщик не нужен. Откройте PowerShell в папке со скачанным файлом:
 
@@ -48,9 +48,9 @@ romqa --help
 В `demo-local` появятся `before.rqa`, `after.rqa` и `comparison.md`. [Пример отчёта](https://github.com/byteKayze/ROM-QA/blob/v0.1.0/demo/comparison.md) намеренно показывает исчезновение заявленной функции, недостающие данные и регрессию ручной проверки. Все эти данные синтетические: реальный телефон не используется.
 
 
-## Кандидат 0.2.0 — мастер и краткие факты для обзора
+## Релиз 0.2.0 — мастер и краткие факты для обзора
 
-**Команды ниже добавлены в исходники кандидата 0.2.0. В опубликованных файлах 0.1.0 их ещё нет.** Формат снимков .rqa остаётся v1, старые файлы совместимы.
+**Команды доступны в опубликованном релизе 0.2.0.** Формат снимков .rqa остаётся v1, старые файлы совместимы.
 
 ```sh
 romqa --help --lang ru
@@ -142,14 +142,16 @@ Rust 1.85.1 или новее. Проект не использует сторо
 ```sh
 git clone https://github.com/byteKayze/ROM-QA.git
 cd ROM-QA
-git checkout v0.1.0
+git checkout v0.2.0
 cargo build --release --locked --offline
 cargo test --locked --offline
 # Linux: запуск реальных CLI-процессов с имитацией ADB, без телефона
 python3 tests/cli_test.py target/release/romqa
 ```
 
-Для релиза v0.1.0 [нативный запуск GitHub Actions №52516772800](https://github.com/byteKayze/ROM-QA/actions/runs/52516772800) подтвердил:
+Для v0.2.0 [нативный CI №52520345063](https://github.com/byteKayze/ROM-QA/actions/runs/52520345063): 43/43 Rust-теста на каждой из трёх платформ; Linux 45/45 CLI и 36/36 review, macOS 36/36 review, Windows 33/33 review (POSIX-only PTY исключены). Скачанный Linux-бинарник независимо прошёл 45/45 + 36/36. SHA-256 всех четырёх опубликованных файлов сверены анонимной загрузкой.
+
+Историческая проверка: для релиза v0.1.0 [нативный запуск GitHub Actions №52516772800](https://github.com/byteKayze/ROM-QA/actions/runs/52516772800) подтвердил:
 
 - 33/33 Rust-теста на каждой из трёх платформ: Linux, Windows и macOS;
 - 45/45 синтетических CLI/ADB-проверок на Linux;

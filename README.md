@@ -4,16 +4,16 @@
 
 # ROM QA
 
-[Русская документация](README.ru.md) · [Download Windows x64 EXE](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/romqa-windows-x64.exe) · [Linux x64](https://github.com/byteKayze/ROM-QA/releases/download/v0.1.0/romqa-linux-x64) · [Releases & SHA-256](https://github.com/byteKayze/ROM-QA/releases/tag/v0.1.0)
+[Русская документация](README.ru.md) · [Download Windows x64 EXE](https://github.com/byteKayze/ROM-QA/releases/download/v0.2.0/romqa-windows-x64.exe) · [Linux x64](https://github.com/byteKayze/ROM-QA/releases/download/v0.2.0/romqa-linux-x64) · [Releases & SHA-256](https://github.com/byteKayze/ROM-QA/releases/tag/v0.2.0)
 
 A small, native Rust command-line tool for **before/after Android firmware QA**. Capture advertised platform evidence, compare stock and GSI/custom ROM snapshots, then annotate real manual hardware tests. Export a dependency-free Markdown matrix for issue reports and CI review.
 
 It does not flash, root, reboot, install packages, change settings, request permissions, or infer working hardware from feature flags.
 
 
-## Candidate 0.2.0 — offline bilingual review workflow
+## Release 0.2.0 — offline bilingual review workflow
 
-**Source build only (candidate); the published 0.1.0 downloads above do not contain these commands.**
+**Available in the published 0.2.0 downloads above.**
 The existing snapshot format remains version 1. No Android access is needed for review.
 
 ```sh
@@ -106,7 +106,7 @@ cargo test --locked --offline
 python3 tests/cli_test.py target/release/romqa
 ```
 
-See [0.2.0 candidate QA evidence](docs/QA-0.2.0.md), [0.1.0 QA evidence](docs/QA.md), [snapshot format](docs/FORMAT.md), and [build notes](docs/BUILD.md). Linux x64 and Windows x64 binaries included where packaged; Windows native execution and real Android devices have not been verified. GitHub CI is provided as source, not claimed executed.
+See [0.2.0 release QA evidence](docs/QA-0.2.0.md), [0.1.0 QA evidence](docs/QA.md), [snapshot format](docs/FORMAT.md), and [build notes](docs/BUILD.md). [Native CI 52520345063](https://github.com/byteKayze/ROM-QA/actions/runs/52520345063) passed on Linux, Windows Server 2025 and macOS: 43 Rust tests each; Linux 45/45 CLI and 36/36 review, macOS 36/36 review, Windows 33/33 review (POSIX-only PTY omitted). Exact shipped Linux binary independently passed 45/45 + 36/36. No physical Android device was tested.
 
 ## References
 

@@ -28,8 +28,8 @@ elif len(args)==3 and args[:2]==['shell','getprop']:
     if args[2]=='ro.build.version.incremental':
         if mode=='leak': print('User-SYNTHETIC123'); print('private-stderr',file=sys.stderr);sys.exit()
         if mode=='control': print('test\x1b[31m');sys.exit()
-        if mode=='timeout': time.sleep(2);sys.exit()
-        if mode=='inherited-pipe': subprocess.Popen([sys.executable,'-c','import time;time.sleep(2)']);sys.exit()
+        if mode=='timeout': time.sleep(4);print('late-result');sys.exit()
+        if mode=='inherited-pipe': subprocess.Popen([sys.executable,'-c','import time;time.sleep(4)']);sys.exit()
         if mode=='error': print('private-stderr',file=sys.stderr);sys.exit(1)
         if mode=='huge': print('X'*100000);sys.exit()
         if mode=='huge-stderr': print('X'*10000,file=sys.stderr);sys.exit()

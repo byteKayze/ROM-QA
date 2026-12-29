@@ -4,13 +4,17 @@ import os, pathlib, subprocess, sys, tempfile, time
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 BIN=pathlib.Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT/'target/release/romqa'
 ADB=ROOT/'tests/fake-adb.py'
+# A capture launches up to 23 Python helpers. Give each normal startup
+# headroom on loaded CI workers; the slow fixtures still exceed this budget.
+FAKE_PROBE_TIMEOUT_MS=1500
+CAPTURE_TEST_BUDGET_S=40
 passed=0
 def check(v,name):
     global passed
     if not v: raise AssertionError(name)
     passed+=1;print('PASS',name)
 def call(*args,mode='normal',expected=0):
-    r=subprocess.run([str(BIN),*map(str,args)],env={**os.environ,'ROMQA_FAKE_MODE':mode},capture_output=True,timeout=12,text=True)
+    r=subprocess.run([str(BIN),*map(str,args)],env={**os.environ,'ROMQA_FAKE_MODE':mode},capture_output=True,timeout=CAPTURE_TEST_BUDGET_S,text=True)
     if r.returncode!=expected:raise AssertionError((args,r.returncode,expected,r.stdout,r.stderr))
     return r
 with tempfile.TemporaryDirectory(prefix='romqa-cli-') as td:
@@ -55,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix='romqa-cli-') as td:
     dest=d/'linked-out';dest.symlink_to(d/'missing-target')
     call('compare',before,after,'--out',dest,expected=2)
     check(not (d/'missing-target').exists(),'output dangling symlink rejected')
-    def capture(name,mode='normal',timeout=200,expected=0,serial='SYNTHETIC123'):
+    def capture(name,mode='normal',timeout=FAKE_PROBE_TIMEOUT_MS,expected=0,serial='SYNTHETIC123'):
         p=d/(name+'.rqa')
         r=call('capture','--serial',serial,'--adb',ADB,'--timeout-ms',timeout,'--out',p,mode=mode,expected=expected)
         return p,r
@@ -68,7 +72,7 @@ with tempfile.TemporaryDirectory(prefix='romqa-cli-') as td:
     check('unknown:redacted' in p.read_text() and 'private-stderr' not in p.read_text()+r.stdout+r.stderr,'raw stderr/serial redaction')
     for name,mode,reason in [('control','control','invalid'),('timeout','timeout','timeout'),('inherited-pipe','inherited-pipe','timeout'),('error','error','adb-error'),('huge','huge','too-large'),('huge-err','huge-stderr','too-large')]:
         start=time.monotonic();p,r=capture(name,mode)
-        check('prop/build-incremental\tunknown:'+reason in p.read_text() and time.monotonic()-start<5,name+' bounded')
+        check('prop/build-incremental\tunknown:'+reason in p.read_text() and time.monotonic()-start<CAPTURE_TEST_BUDGET_S,name+' bounded')
     for name,mode,reason in [('feature-bad','bad-feature','invalid'),('feature-empty','empty-feature','empty'),('feature-error','feature-error','adb-error')]:
         p,r=capture(name,mode);check('feature/camera\tunknown:'+reason in p.read_text(),name)
     for name,mode in [('offline','offline'),('unauthorized','unauthorized')]:

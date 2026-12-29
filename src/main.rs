@@ -1,6 +1,10 @@
 mod adb;
 mod model;
 mod report;
+mod localize;
+mod wizard;
+mod brief;
+use localize::Lang;
 use model::{Snapshot, MANUAL, MAX_FILE};
 use std::collections::{BTreeMap,BTreeSet};
 use std::fs::{File,OpenOptions};
@@ -11,7 +15,7 @@ use std::time::Duration;
 
 const HELP: &str = r#"
 ╭──────────────────────────────────────────────────────────╮
-│  ROM QA  /  Android firmware evidence           v0.1.0   │
+│  ROM QA  /  Android firmware evidence           v0.2.0   │
 ╰──────────────────────────────────────────────────────────╯
 
   Record what Android reports. Verify hardware separately.
@@ -23,8 +27,11 @@ const HELP: &str = r#"
   COMPARE    romqa compare BEFORE AFTER [--out REPORT.md] [--strict]
   ATTEST     romqa mark FILE --set CHECK=pass|fail|unknown|not-tested|not-applicable
                         [--set CHECK=STATUS ...] --out NEW_FILE
+  WIZARD     romqa wizard FILE --out NEW_FILE [--lang ru|en] [--plain]
+  BRIEF      romqa brief BEFORE AFTER [--lang ru|en] [--out REPORT.txt]
   DEMO       romqa demo [--dir EXISTING_DIRECTORY]
-  HELP       romqa checks | romqa --help | romqa --version
+  HELP       romqa checks [--lang ru|en] | romqa --help [--lang ru|en]
+             romqa --version
 
   Use 'adb devices' yourself to identify the explicit selector.
   The tool never flashes, reboots, roots, grants permissions or
@@ -34,6 +41,7 @@ const HELP: &str = r#"
 
   Exit: 0 success | 2 input/operation error | 3 strict signal
         | 4 strict identity warning | 5 strict incomplete evidence
+        | 6 wizard cancelled (no file written)
 "#;
 type R<T>=Result<T,String>;
 fn read_snapshot(path:&Path)->R<Snapshot> {
@@ -88,7 +96,7 @@ fn parse_options(args:&[String], allowed:&[&str])->R<BTreeMap<String,String>> {
     while i<args.len() {
         let a=&args[i];
         if !allowed.contains(&a.as_str()) { return Err("Unexpected option; see --help".into()); }
-        if a=="--strict" {
+        if a=="--strict" || a=="--plain" {
             if m.insert(a.clone(),String::new()).is_some() {return Err("Duplicate option".into());}
             i+=1;
         } else {
@@ -103,14 +111,50 @@ fn parse_options(args:&[String], allowed:&[&str])->R<BTreeMap<String,String>> {
 fn required<'a>(m:&'a BTreeMap<String,String>,k:&str)->R<&'a str> {
     m.get(k).map(String::as_str).ok_or_else(||format!("Missing required {k}"))
 }
+fn get_lang(m:&BTreeMap<String,String>)->R<Lang>{
+    Lang::parse(m.get("--lang").map(String::as_str))
+}
 fn run(a:Vec<String>)->R<u8>{
     let cmd=a.first().map(String::as_str).unwrap_or("--help");
     let rest=a.get(1..).unwrap_or(&[]);
     match cmd {
-        "--help"|"help" if rest.is_empty()=>stdout(HELP)?,
-        "--version" if rest.is_empty()=>stdout("ROM QA 0.1.0\n")?,
-        "checks" if rest.is_empty()=>{
-            for (k,desc) in MANUAL {stdout(&format!("{k:18} {desc}\n"))?;}
+        "--help"|"help"=>{
+            let m=parse_options(rest,&["--lang"])?;
+            stdout(get_lang(&m)?.text(HELP,localize::HELP_RU))?;
+        }
+        "--version" if rest.is_empty()=>stdout("ROM QA 0.2.0\n")?,
+        "checks"=>{
+            let m=parse_options(rest,&["--lang"])?;
+            let lang=get_lang(&m)?;
+            for (k,desc) in MANUAL {
+                stdout(&format!("{k:18} {}\n", if lang==Lang::En {*desc}else{lang.check(k).1}))?;
+            }
+        }
+        "wizard" if !rest.is_empty()=>{
+            let m=parse_options(&rest[1..],&["--out","--lang","--plain"])?;
+            let lang=get_lang(&m)?;
+            let destination=Path::new(required(&m,"--out")?);
+            if destination.symlink_metadata().is_ok(){return Err("Output already exists / Файл уже существует".into());}
+            if !m.contains_key("--plain") && (!io::stdin().is_terminal() || !io::stdout().is_terminal()){
+                return Err("Wizard requires a terminal; use --plain for explicit redirected input / Для мастера нужен терминал; перенаправление только с --plain".into());
+            }
+            let mut s=read_snapshot(Path::new(&rest[0]))?;
+            let saved=wizard::run(&mut s,lang,&mut io::stdin().lock(),&mut io::stdout().lock())?;
+            if !saved {
+                stdout(lang.text("\nCancelled; no file written.\n","\nОтменено; файл не создан.\n"))?;
+                return Ok(6);
+            }
+            new_file(destination,&s.serialize())?;
+            stdout(lang.text("\nSaved new snapshot. Original unchanged.\n","\nНовый снимок сохранён. Исходный не изменён.\n"))?;
+        }
+        "brief" if rest.len()>=2=>{
+            let m=parse_options(&rest[2..],&["--out","--lang"])?;
+            let lang=get_lang(&m)?;
+            let result=brief::render(&read_snapshot(Path::new(&rest[0]))?,&read_snapshot(Path::new(&rest[1]))?,lang);
+            if let Some(path)=m.get("--out"){
+                new_file(Path::new(path),&result)?;
+                stdout(lang.text("Review brief saved.\n","Краткие факты сохранены.\n"))?;
+            }else{stdout(&result)?;}
         }
         "capture"=>{
             let m=parse_options(rest,&["--serial","--out","--adb","--timeout-ms"])?;

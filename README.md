@@ -10,6 +10,26 @@ A small, native Rust command-line tool for **before/after Android firmware QA**.
 
 It does not flash, root, reboot, install packages, change settings, request permissions, or infer working hardware from feature flags.
 
+
+## Candidate 0.2.0 — offline bilingual review workflow
+
+**Source build only (candidate); the published 0.1.0 downloads above do not contain these commands.**
+The existing snapshot format remains version 1. No Android access is needed for review.
+
+```sh
+romqa --help --lang ru
+romqa checks --lang ru
+romqa wizard demo-local/after.rqa --out reviewed.rqa --lang ru
+romqa brief demo-local/before.rqa reviewed.rqa --lang ru --out review.txt
+```
+
+The wizard supports English (`--lang en`, default) or Russian (`--lang ru`):
+1–5 explicitly record one status, n/b navigate, g N jumps to a check, l lists marks, s previews and asks for confirmation, q cancels. No automatic PASS. A save needs the explicit confirmation; cancel/EOF exits 6 without output. Redirected input is refused unless you explicitly add `--plain`. Both interactive and plain modes use line-oriented input and no ANSI animations; suitable for screen readers and ordinary terminals.
+
+The compact review brief only includes fixed labels, counts and source categories, with clear synthetic/non-comparable warnings. No raw property values, arbitrary identifiers or input filenames enter the brief. The human-declared test statuses are not independently validated; feature flags never imply working hardware. Use the full Markdown report for engineering detail, and review the compact brief before sharing.
+
+Existing capture/show/compare/mark behavior and strict exit codes remain unchanged. The wizard, check descriptions, help and brief have both languages; the original engineering report remains English. [Synthetic Russian review example](demo/review-ru.txt).
+
 ## Workflow
 
 1. Install official [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools). On your own authorized device, enable debugging and explicitly choose a transport from `adb devices`.
@@ -86,7 +106,7 @@ cargo test --locked --offline
 python3 tests/cli_test.py target/release/romqa
 ```
 
-See [QA evidence](docs/QA.md), [snapshot format](docs/FORMAT.md), and [build notes](docs/BUILD.md). Linux x64 and Windows x64 binaries included where packaged; Windows native execution and real Android devices have not been verified. GitHub CI is provided as source, not claimed executed.
+See [0.2.0 candidate QA evidence](docs/QA-0.2.0.md), [0.1.0 QA evidence](docs/QA.md), [snapshot format](docs/FORMAT.md), and [build notes](docs/BUILD.md). Linux x64 and Windows x64 binaries included where packaged; Windows native execution and real Android devices have not been verified. GitHub CI is provided as source, not claimed executed.
 
 ## References
 

@@ -1,0 +1,21 @@
+ROM QA | Review evidence
+SYNTHETIC DATA PRESENT — NOT a real phone review.
+Provenance before → after: synthetic → synthetic
+Vendor hints match; same physical phone NOT proven.
+
+MANUAL TESTS (human-declared; not independent QA)
+Passed / Failed / Unknown / Untested / N/A
+Before: 4 / 0 / 0 / 14 / 0 (18 checks)
+After: 1 / 1 / 0 / 16 / 0 (18 checks)
+After — declared failures: Vibration
+
+PLATFORM ADVERTISEMENTS (not hardware tests)
+Advertised / Not advertised / Unknown
+Before: 14 / 0 / 0 (14 features)
+After: 12 / 1 / 1 (14 features)
+
+Manual pass → fail: Vibration
+Advertisement lost: NFC
+Previously passed; retest needed: 2
+
+No raw identifiers or property values included. User attestations are not verified; no compatibility guarantee.

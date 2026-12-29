@@ -21,7 +21,7 @@ with tempfile.TemporaryDirectory(prefix='romqa-cli-') as td:
     d=pathlib.Path(td)
     os.environ['ROMQA_FAKE_COUNTER']=str(d/'counter')
     check('ROM QA' in call('--help').stdout,'help')
-    check('0.1.0' in call('--version').stdout,'version')
+    check('0.2.0' in call('--version').stdout,'version')
     check('camera-photo' in call('checks').stdout,'manual list')
     check('ADVERTISEMENT LOST' in call('demo').stdout,'demo regression')
     call('demo','--dir',d)

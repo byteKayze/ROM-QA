@@ -21,6 +21,10 @@ jobs:
       - if: runner.os == 'Linux'
         run: python3 tests/cli_test.py target/release/romqa
       - if: runner.os == 'Windows'
+        run: python tests/review_test.py target/release/romqa.exe
+      - if: runner.os != 'Windows'
+        run: python3 tests/review_test.py target/release/romqa
+      - if: runner.os == 'Windows'
         run: target/release/romqa.exe demo
       - if: runner.os == 'macOS'
         run: target/release/romqa demo
